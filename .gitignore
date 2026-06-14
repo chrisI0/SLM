@@ -1,0 +1,18 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyTorch checkpoints (large binaries)
+*.pt
+*.pth
+
+# IDE settings
+.vscode/
+.idea/
+.DS_Store

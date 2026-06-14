@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive web playground for a custom trained educational Small Language Model (SLM) based on a Decoder-Only Transformer.">
+    <title>SLM Text Generator Playground</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Inline Styling for Rich Glassmorphic Aesthetics -->
+    <style>
+        :root {
+            --bg-color: #0b0813;
+            --card-bg: rgba(18, 14, 30, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f1f6;
+            --text-muted: #9c97aa;
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --secondary: #06b6d4;
+            --secondary-glow: rgba(6, 182, 212, 0.4);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.3);
+            --terminal-bg: #0d0a16;
+            --font-outfit: 'Outfit', sans-serif;
+            --font-inter: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: var(--font-inter);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background glow dots */
+        .ambient-glow-1 {
+            position: absolute;
+            top: 25%;
+            left: 20%;
+            width: 400px;
+            height: 400px;
+            background: var(--primary-glow);
+            filter: blur(150px);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+            animation: pulse-slow 12s infinite alternate;
+        }
+
+        .ambient-glow-2 {
+            position: absolute;
+            bottom: 15%;
+            right: 15%;
+            width: 500px;
+            height: 500px;
+            background: var(--secondary-glow);
+            filter: blur(180px);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+            animation: pulse-slow 16s infinite alternate-reverse;
+        }
+
+        @keyframes pulse-slow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.2) translate(30px, -20px); opacity: 0.9; }
+        }
+
+        header {
+            padding: 2.5rem 2rem 1rem 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-family: var(--font-outfit);
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 20%, var(--primary) 60%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.4rem;
+        }
+
+        .header-content p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            font-weight: 300;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: var(--font-outfit);
+            font-size: 0.9rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ef4444; /* default offline */
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.online {
+            background-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1rem 2rem 3rem 2rem;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+            }
+            .status-badge {
+                align-self: flex-start;
+            }
+        }
+
+        /* Glassmorphic Card Styles */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.8rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-title {
+            font-family: var(--font-outfit);
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .card-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+        }
+
+        /* Left Column Content */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        /* Model Specs Grid */
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .spec-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 0.8rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .spec-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .spec-value {
+            font-family: var(--font-outfit);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .spec-value.highlight {
+            color: var(--secondary);
+        }
+
+        /* Controls Form styling */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .control-val {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--secondary);
+            background: rgba(6, 182, 212, 0.07);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            border: 1px solid rgba(6, 182, 212, 0.15);
+        }
+
+        .control-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            margin: 0.5rem 0;
+            transition: background 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Top-K Toggle switch styling */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 0.3rem;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            display: inline-block;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-container input:checked + .custom-checkbox {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-container input:checked + .custom-checkbox::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 8px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            top: 1px;
+            left: 4px;
+            transform: rotate(45deg);
+        }
+
+        /* Preset Prompts List */
+        .preset-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .preset-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Right Column Layout */
+        .main-workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        /* Textarea input */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #fff;
+            font-family: var(--font-inter);
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Generate button with gradient border and hover animations */
+        .btn-generate {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: #fff;
+            font-family: var(--font-outfit);
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.9rem 2.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-generate:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #2e2b3c;
+            box-shadow: none;
+        }
+
+        /* Terminal Console for Outputs */
+        .output-container {
+            background: var(--terminal-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            flex: 1;
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.6rem;
+            font-family: var(--font-outfit);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background-color: #ff5f56; }
+        .dot-yellow { background-color: #ffbd2e; }
+        .dot-green { background-color: #27c93f; }
+
+        .output-text {
+            font-family: var(--font-code);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        /* Prompt highlighting styling in terminal */
+        .prompt-highlight {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: var(--accent);
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Metrics Grid Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-val {
+            font-family: var(--font-outfit);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .metric-unit {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Spinner Loader Animation */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: auto;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Custom Scrollbar for Output Container */
+        .output-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .output-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .output-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <header>
+        <div class="header-content">
+            <h1>SLM Educational Playground</h1>
+            <p>Interactive playground for your Decoder-Only Transformer Small Language Model</p>
+        </div>
+        <div class="status-badge">
+            <div id="statusDot" class="status-dot"></div>
+            <span id="statusText">Connecting...</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Sidebar Controls -->
+        <section class="sidebar">
+            <!-- Model Specs Card -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Model Architecture Specs
+                </h2>
+                <div class="spec-grid">
+                    <div class="spec-item">
+                        <span class="spec-label">Parameters</span>
+                        <span id="specParams" class="spec-value highlight">-- M</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Context Size</span>
+                        <span id="specBlock" class="spec-value">-- tokens</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Embedding Dim</span>
+                        <span id="specEmbd" class="spec-value">--</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Layers / Heads</span>
+                        <span id="specLayers" class="spec-value">-- / --</span>
+                    </div>
+                    <div class="spec-item" style="grid-column: span 2;">
+                        <span class="spec-label">Compute Device</span>
+                        <span id="specDevice" class="spec-value highlight">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preset Prompts Card -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    Shakespeare Presets
+                </h2>
+                <div class="preset-list">
+                    <button class="preset-btn" onclick="applyPreset('ROMEO:\n')">Romeo</button>
+                    <button class="preset-btn" onclick="applyPreset('JULIET:\n')">Juliet</button>
+                    <button class="preset-btn" onclick="applyPreset('HAMLET:\n')">Hamlet</button>
+                    <button class="preset-btn" onclick="applyPreset('OTHELLO:\n')">Othello</button>
+                    <button class="preset-btn" onclick="applyPreset('First Witch:\nWhen shall we three meet again\nIn thunder, lightning, or in rain?')">Witches</button>
+                    <button class="preset-btn" onclick="applyPreset('To be, or not to be:')">Soliloquy</button>
+                </div>
+            </div>
+
+            <!-- Parameters Card -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"></path></svg>
+                    Hyperparameters
+                </h2>
+                
+                <!-- Tokens Slider -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="sliderTokens" class="control-label">Tokens to Generate</label>
+                        <span id="valTokens" class="control-val">250</span>
+                    </div>
+                    <input type="range" id="sliderTokens" min="20" max="1000" step="10" value="250" oninput="updateVal('Tokens')">
+                    <span class="control-desc">Length of output. Higher takes longer to generate.</span>
+                </div>
+
+                <!-- Temperature Slider -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="sliderTemp" class="control-label">Temperature</label>
+                        <span id="valTemp" class="control-val">0.80</span>
+                    </div>
+                    <input type="range" id="sliderTemp" min="0.1" max="1.5" step="0.05" value="0.8" oninput="updateVal('Temp')">
+                    <span class="control-desc">Controls creativity. Lower (~0.3) is more focused; higher (~1.2) is more chaotic and random.</span>
+                </div>
+
+                <!-- Top-K Slider -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label id="labelTopK" for="sliderTopK" class="control-label">Top-k Candidates</label>
+                        <span id="valTopK" class="control-val">10</span>
+                    </div>
+                    <input type="range" id="sliderTopK" min="1" max="65" step="1" value="10" oninput="updateVal('TopK')">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="toggleNoFilter" onchange="toggleTopK(this)">
+                        <span class="custom-checkbox"></span>
+                        Disable Top-k filtering (Full probability sample)
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <section class="main-workspace">
+            <!-- Text Input & Generate -->
+            <div class="glass-card">
+                <div class="input-group">
+                    <h2 class="card-title" style="border: none; padding: 0;">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18V6.125c0-.621.504-1.125 1.125-1.125H9.75M9 5.25h6.125c.621 0 1.125.504 1.125 1.125v-3.75A1.125 1.125 0 0015 1.5H9a1.125 1.125 0 00-1.125 1.125v3.75C7.875 5.754 8.379 6.125 9 6.125z"></path></svg>
+                        Enter Prompt
+                    </h2>
+                    <textarea id="promptArea" placeholder="ROMEO:&#10;Speak, my love, what is thy wish?"></textarea>
+                </div>
+                <button id="btnGenerate" class="btn-generate" onclick="generate()">
+                    <span id="btnText">Generate Response</span>
+                    <div id="btnSpinner" class="spinner" style="display: none;"></div>
+                </button>
+            </div>
+
+            <!-- Terminal Output console -->
+            <div class="output-container" id="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </div>
+                    <span>SHAKESPEARE_TRANSFORMER_CONSOLE</span>
+                </div>
+                <div class="output-text" id="consoleText">Console initialized. Ready for prompt...</div>
+            </div>
+
+            <!-- Performance Metrics Dashboard -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Latency</span>
+                    <span class="metric-val" id="metricTime">0.000<span class="metric-unit">s</span></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Inference Speed</span>
+                    <span class="metric-val" id="metricSpeed">0.0<span class="metric-unit">tok/s</span></span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Tokens Generated</span>
+                    <span class="metric-val" id="metricCount">0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built for learning &bull; Running local PyTorch inference &bull; Antigravity SLM Workspace</p>
+    </footer>
+
+    <!-- Frontend logic for network fetches and real-time printing -->
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let isGenerating = false;
+        let isTopKDisabled = false;
+        
+        // Check API and retrieve model metadata on load
+        window.addEventListener("DOMContentLoaded", async () => {
+            await checkModelStatus();
+        });
+
+        async function checkModelStatus() {
+            const statusDot = document.getElementById("statusDot");
+            const statusText = document.getElementById("statusText");
+
+            try {
+                const response = await fetch(`${API_URL}/api/model-info`);
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update status badge
+                    statusDot.classList.add("online");
+                    statusText.textContent = "Model Online";
+                    
+                    // Update model specs cards
+                    document.getElementById("specParams").textContent = `${data.parameter_count_million}M`;
+                    document.getElementById("specBlock").textContent = `${data.block_size} tokens`;
+                    document.getElementById("specEmbd").textContent = data.n_embd;
+                    document.getElementById("specLayers").textContent = `${data.n_layer} / ${data.n_head}`;
+                    document.getElementById("specDevice").textContent = data.device;
+                } else {
+                    throw new Error("API responded, but with an error status.");
+                }
+            } catch (err) {
+                console.error("Failed to connect to backend: ", err);
+                statusDot.classList.remove("online");
+                statusText.textContent = "Offline (Start Server)";
+                
+                document.getElementById("consoleText").innerHTML = 
+                    `<span style="color: #ef4444;">Error: Cannot connect to backend server at ${API_URL}.</span>\n` +
+                    `Please start your FastAPI server by running:\n` +
+                    `<span style="color: var(--secondary);">.venv\\Scripts\\python.exe web_app.py</span>`;
+            }
+        }
+
+        function updateVal(type) {
+            const slider = document.getElementById(`slider${type}`);
+            const valSpan = document.getElementById(`val${type}`);
+            
+            if (type === 'Temp') {
+                valSpan.textContent = parseFloat(slider.value).toFixed(2);
+            } else {
+                valSpan.textContent = slider.value;
+            }
+        }
+
+        function toggleTopK(checkbox) {
+            const slider = document.getElementById("sliderTopK");
+            const valSpan = document.getElementById("valTopK");
+            const label = document.getElementById("labelTopK");
+
+            isTopKDisabled = checkbox.checked;
+
+            if (isTopKDisabled) {
+                slider.disabled = true;
+                slider.style.opacity = "0.3";
+                label.style.opacity = "0.5";
+                valSpan.textContent = "None";
+            } else {
+                slider.disabled = false;
+                slider.style.opacity = "1";
+                label.style.opacity = "1";
+                valSpan.textContent = slider.value;
+            }
+        }
+
+        function applyPreset(text) {
+            document.getElementById("promptArea").value = text;
+        }
+
+        // Generate text function
+        async function generate() {
+            if (isGenerating) return;
+            
+            const prompt = document.getElementById("promptArea").value;
+            const max_new_tokens = parseInt(document.getElementById("sliderTokens").value);
+            const temperature = parseFloat(document.getElementById("sliderTemp").value);
+            const top_k = isTopKDisabled ? null : parseInt(document.getElementById("sliderTopK").value);
+            
+            const btn = document.getElementById("btnGenerate");
+            const btnText = document.getElementById("btnText");
+            const btnSpinner = document.getElementById("btnSpinner");
+            const consoleText = document.getElementById("consoleText");
+            
+            // UI state updates
+            isGenerating = true;
+            btn.disabled = true;
+            btnText.textContent = "Running Inference...";
+            btnSpinner.style.display = "block";
+            
+            consoleText.innerHTML = `Requesting model predictions...\n`;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/generate`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        prompt,
+                        max_new_tokens,
+                        temperature,
+                        top_k
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || "Server error occurred during generation");
+                }
+                
+                const data = await response.json();
+                
+                // Update performance dashboards
+                document.getElementById("metricTime").innerHTML = `${data.time_taken_seconds}<span class="metric-unit">s</span>`;
+                document.getElementById("metricSpeed").innerHTML = `${data.tokens_per_second}<span class="metric-unit">tok/s</span>`;
+                document.getElementById("metricCount").textContent = data.num_tokens;
+                
+                // Trigger typing animation
+                typeOutput(prompt, data.generated_text);
+                
+            } catch (err) {
+                consoleText.innerHTML = `<span style="color: #ef4444;">Error: ${err.message}</span>\nMake sure the backend is running.`;
+                resetBtnState();
+            }
+        }
+
+        function typeOutput(prompt, fullText) {
+            const consoleText = document.getElementById("consoleText");
+            const terminal = document.getElementById("terminal");
+            
+            // Make sure the prompt is highlighted nicely
+            let promptHtml = "";
+            let generatedSegment = fullText;
+            
+            if (prompt.length > 0 && fullText.startsWith(prompt)) {
+                promptHtml = `<span class="prompt-highlight">${escapeHtml(prompt)}</span>`;
+                generatedSegment = fullText.slice(prompt.length);
+            }
+            
+            consoleText.innerHTML = promptHtml + '<span id="typingContent"></span><span class="cursor"></span>';
+            const typingSpan = document.getElementById("typingContent");
+            
+            let charIndex = 0;
+            const typingSpeedMs = 15; // smooth fast speed
+            
+            // Interval to type the response character by character
+            const typingInterval = setInterval(() => {
+                if (charIndex < generatedSegment.length) {
+                    typingSpan.textContent += generatedSegment.charAt(charIndex);
+                    charIndex++;
+                    // Keep terminal scrolled to bottom as we type
+                    terminal.scrollTop = terminal.scrollHeight;
+                } else {
+                    clearInterval(typingInterval);
+                    resetBtnState();
+                }
+            }, typingSpeedMs);
+        }
+
+        function resetBtnState() {
+            const btn = document.getElementById("btnGenerate");
+            const btnText = document.getElementById("btnText");
+            const btnSpinner = document.getElementById("btnSpinner");
+            
+            isGenerating = false;
+            btn.disabled = false;
+            btnText.textContent = "Generate Response";
+            btnSpinner.style.display = "none";
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
