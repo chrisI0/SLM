@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Interactive web playground for a custom trained educational Small Language Model (SLM) based on a Decoder-Only Transformer.">
+    <meta name="description" content="Interactive web playground for custom trained educational Small Language Models (SLMs) based on a Decoder-Only Transformer.">
     <title>SLM Text Generator Playground</title>
     
     <!-- Google Fonts -->
@@ -11,21 +11,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Inline Styling for Rich Glassmorphic Aesthetics -->
+    <!-- Apple Liquid Glass Styling -->
     <style>
         :root {
-            --bg-color: #0b0813;
-            --card-bg: rgba(18, 14, 30, 0.65);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --text-main: #f3f1f6;
-            --text-muted: #9c97aa;
-            --primary: #8b5cf6;
-            --primary-glow: rgba(139, 92, 246, 0.4);
-            --secondary: #06b6d4;
-            --secondary-glow: rgba(6, 182, 212, 0.4);
-            --accent: #10b981;
-            --accent-glow: rgba(16, 185, 129, 0.3);
-            --terminal-bg: #0d0a16;
+            --bg-color: #000000;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --primary: #2997ff; /* Apple Blue */
+            --primary-glow: rgba(41, 151, 255, 0.25);
+            --accent: #30d158; /* Apple Green */
+            --accent-glow: rgba(48, 209, 88, 0.2);
+            --terminal-bg: rgba(10, 10, 12, 0.85);
             --font-outfit: 'Outfit', sans-serif;
             --font-inter: 'Inter', sans-serif;
             --font-code: 'Fira Code', monospace;
@@ -40,8 +38,8 @@
         body {
             background-color: var(--bg-color);
             background-image: 
-                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 40%);
+                radial-gradient(circle at 50% 0%, #17171e 0%, #000000 65%),
+                radial-gradient(circle at 10% 80%, rgba(41, 151, 255, 0.05) 0%, transparent 50%);
             background-attachment: fixed;
             color: var(--text-main);
             font-family: var(--font-inter);
@@ -49,44 +47,11 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-        }
-
-        /* Ambient background glow dots */
-        .ambient-glow-1 {
-            position: absolute;
-            top: 25%;
-            left: 20%;
-            width: 400px;
-            height: 400px;
-            background: var(--primary-glow);
-            filter: blur(150px);
-            border-radius: 50%;
-            z-index: -1;
-            pointer-events: none;
-            animation: pulse-slow 12s infinite alternate;
-        }
-
-        .ambient-glow-2 {
-            position: absolute;
-            bottom: 15%;
-            right: 15%;
-            width: 500px;
-            height: 500px;
-            background: var(--secondary-glow);
-            filter: blur(180px);
-            border-radius: 50%;
-            z-index: -1;
-            pointer-events: none;
-            animation: pulse-slow 16s infinite alternate-reverse;
-        }
-
-        @keyframes pulse-slow {
-            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
-            100% { transform: scale(1.2) translate(30px, -20px); opacity: 0.9; }
+            -webkit-font-smoothing: antialiased;
         }
 
         header {
-            padding: 2.5rem 2rem 1rem 2rem;
+            padding: 2.5rem 2rem 1.5rem 2rem;
             max-width: 1300px;
             margin: 0 auto;
             width: 100%;
@@ -97,41 +62,44 @@
 
         .header-content h1 {
             font-family: var(--font-outfit);
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #fff 20%, var(--primary) 60%, var(--secondary) 100%);
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 40%, #a1a1a6 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -0.03em;
-            margin-bottom: 0.4rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.3rem;
         }
 
         .header-content p {
             color: var(--text-muted);
             font-size: 1.05rem;
-            font-weight: 300;
+            font-weight: 400;
         }
 
         .status-badge {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--card-border);
-            padding: 0.6rem 1.2rem;
+            padding: 0.55rem 1.1rem;
             border-radius: 50px;
             display: flex;
             align-items: center;
             gap: 0.6rem;
             font-family: var(--font-outfit);
-            font-size: 0.9rem;
-            font-weight: 500;
-            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
         }
 
         .status-dot {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background-color: #ef4444; /* default offline */
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+            background-color: #ff453a; /* default offline */
+            box-shadow: 0 0 8px rgba(255, 69, 58, 0.4);
             transition: all 0.3s ease;
         }
 
@@ -145,9 +113,9 @@
             max-width: 1300px;
             margin: 0 auto;
             width: 100%;
-            padding: 1rem 2rem 3rem 2rem;
+            padding: 0.5rem 2rem 3rem 2rem;
             display: grid;
-            grid-template-columns: 420px 1fr;
+            grid-template-columns: 410px 1fr;
             gap: 2rem;
         }
 
@@ -165,92 +133,137 @@
             }
         }
 
-        /* Glassmorphic Card Styles */
+        /* Apple Liquid Glass Cards */
         .glass-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 20px;
-            padding: 1.8rem;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 18px;
+            padding: 1.6rem;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            /* Specular reflections (edge highlight) + soft shadow */
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.6), 
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
-            transition: border-color 0.3s ease, transform 0.3s ease;
+            gap: 1.4rem;
+            transition: border-color 0.4s ease;
         }
 
         .glass-card:hover {
-            border-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.16);
         }
 
         .card-title {
             font-family: var(--font-outfit);
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 0.6rem;
-            color: #fff;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            padding-bottom: 0.8rem;
-            margin-bottom: 0.2rem;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.1rem;
         }
 
         .card-title svg {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             color: var(--primary);
         }
 
-        /* Left Column Content */
+        /* Sidebar content */
         .sidebar {
             display: flex;
             flex-direction: column;
             gap: 1.8rem;
         }
 
+        /* Model selector dropdown styling */
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .glass-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 0.65rem 1rem;
+            font-family: var(--font-inter);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+
+        .glass-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .glass-select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .glass-select option {
+            background-color: #161618;
+            color: #ffffff;
+        }
+
         /* Model Specs Grid */
         .spec-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 0.8rem;
+            gap: 0.75rem;
         }
 
         .spec-item {
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.015);
             border: 1px solid rgba(255, 255, 255, 0.04);
-            padding: 0.8rem;
-            border-radius: 12px;
+            padding: 0.75rem;
+            border-radius: 10px;
             display: flex;
             flex-direction: column;
-            gap: 0.2rem;
+            gap: 0.15rem;
         }
 
         .spec-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            font-weight: 500;
         }
 
         .spec-value {
             font-family: var(--font-outfit);
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 600;
-            color: #fff;
+            color: #ffffff;
         }
 
         .spec-value.highlight {
-            color: var(--secondary);
+            color: var(--primary);
         }
 
-        /* Controls Form styling */
+        /* Controls Form */
         .control-group {
             display: flex;
             flex-direction: column;
-            gap: 0.6rem;
-            margin-bottom: 0.5rem;
+            gap: 0.55rem;
         }
 
         .control-header {
@@ -260,64 +273,63 @@
         }
 
         .control-label {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 500;
-            color: #fff;
+            color: #ffffff;
         }
 
         .control-val {
             font-family: var(--font-code);
-            font-size: 0.85rem;
-            color: var(--secondary);
-            background: rgba(6, 182, 212, 0.07);
-            padding: 0.15rem 0.5rem;
-            border-radius: 6px;
-            border: 1px solid rgba(6, 182, 212, 0.15);
+            font-size: 0.8rem;
+            color: var(--primary);
+            background: rgba(41, 151, 255, 0.08);
+            padding: 0.15rem 0.45rem;
+            border-radius: 5px;
+            border: 1px solid rgba(41, 151, 255, 0.15);
         }
 
         .control-desc {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             color: var(--text-muted);
-            line-height: 1.3;
+            line-height: 1.35;
         }
 
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 6px;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
+            height: 4px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.08);
             outline: none;
-            margin: 0.5rem 0;
-            transition: background 0.3s;
+            margin: 0.4rem 0;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: #ffffff;
             cursor: pointer;
-            box-shadow: 0 0 10px var(--primary-glow);
-            transition: transform 0.1s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            transition: transform 0.15s ease;
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
+            transform: scale(1.25);
         }
 
-        /* Top-K Toggle switch styling */
+        /* Top-K Toggle Checkbox */
         .checkbox-container {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-top: 0.3rem;
+            gap: 0.55rem;
+            margin-top: 0.25rem;
             cursor: pointer;
             user-select: none;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
         }
 
@@ -326,10 +338,10 @@
         }
 
         .custom-checkbox {
-            width: 16px;
-            height: 16px;
-            border: 1.5px solid rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
+            width: 14px;
+            height: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
             display: inline-block;
             position: relative;
             transition: all 0.2s ease;
@@ -343,52 +355,47 @@
         .checkbox-container input:checked + .custom-checkbox::after {
             content: '';
             position: absolute;
-            width: 4px;
-            height: 8px;
-            border: solid #fff;
-            border-width: 0 2px 2px 0;
+            width: 3px;
+            height: 6px;
+            border: solid #ffffff;
+            border-width: 0 1.5px 1.5px 0;
             top: 1px;
-            left: 4px;
+            left: 3.5px;
             transform: rotate(45deg);
         }
 
-        /* Preset Prompts List */
+        /* Preset Prompts */
         .preset-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
 
         .preset-btn {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.06);
             color: var(--text-main);
-            padding: 0.4rem 0.8rem;
+            padding: 0.35rem 0.75rem;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 500;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .preset-btn:hover {
-            background: rgba(139, 92, 246, 0.1);
-            border-color: rgba(139, 92, 246, 0.4);
-            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
         }
 
-        .preset-btn:active {
-            transform: translateY(0);
-        }
-
-        /* Right Column Layout */
+        /* Main Workspace Layout */
         .main-workspace {
             display: flex;
             flex-direction: column;
             gap: 1.8rem;
         }
 
-        /* Textarea input */
         .input-group {
             display: flex;
             flex-direction: column;
@@ -397,37 +404,45 @@
 
         textarea {
             width: 100%;
-            height: 120px;
-            background: rgba(0, 0, 0, 0.3);
+            height: 125px;
+            background: rgba(0, 0, 0, 0.4);
             border: 1px solid var(--card-border);
             border-radius: 12px;
             padding: 1rem;
-            color: #fff;
+            color: #ffffff;
             font-family: var(--font-inter);
-            font-size: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
             resize: none;
             outline: none;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
             transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         textarea:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+            box-shadow: 
+                0 0 12px rgba(41, 151, 255, 0.12),
+                inset 0 2px 8px rgba(0,0,0,0.5);
         }
 
-        /* Generate button with gradient border and hover animations */
+        /* Apple Liquid Glass Button styling */
         .btn-generate {
             align-self: flex-end;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            border: none;
-            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
             font-family: var(--font-outfit);
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 600;
-            padding: 0.9rem 2.2rem;
-            border-radius: 12px;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
             cursor: pointer;
-            box-shadow: 0 4px 15px var(--primary-glow);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 
+                0 4px 15px rgba(0,0,0,0.35),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
@@ -435,56 +450,63 @@
         }
 
         .btn-generate:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
         }
 
         .btn-generate:active:not(:disabled) {
-            transform: translateY(0);
+            transform: translateY(1px);
         }
 
         .btn-generate:disabled {
-            opacity: 0.6;
+            opacity: 0.4;
             cursor: not-allowed;
-            background: #2e2b3c;
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.04);
             box-shadow: none;
         }
 
-        /* Terminal Console for Outputs */
+        /* Terminal Console Screen */
         .output-container {
             background: var(--terminal-bg);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 1.4rem;
             flex: 1;
             min-height: 250px;
-            max-height: 450px;
+            max-height: 430px;
             overflow-y: auto;
             position: relative;
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+            box-shadow: 
+                inset 0 2px 12px rgba(0, 0, 0, 0.8),
+                0 10px 25px rgba(0,0,0,0.4);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
         }
 
         .terminal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 0.6rem;
+            margin-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding-bottom: 0.55rem;
             font-family: var(--font-outfit);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+            font-weight: 500;
         }
 
         .terminal-dots {
             display: flex;
-            gap: 6px;
+            gap: 5px;
         }
 
         .dot {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
         }
 
@@ -494,25 +516,24 @@
 
         .output-text {
             font-family: var(--font-code);
-            font-size: 1.05rem;
-            line-height: 1.6;
+            font-size: 1rem;
+            line-height: 1.65;
             white-space: pre-wrap;
             color: var(--text-main);
         }
 
-        /* Prompt highlighting styling in terminal */
         .prompt-highlight {
-            color: var(--secondary);
+            color: var(--primary);
             font-weight: 500;
         }
 
         .cursor {
             display: inline-block;
-            width: 8px;
-            height: 18px;
+            width: 6px;
+            height: 16px;
             background-color: var(--accent);
             margin-left: 2px;
-            animation: blink 0.8s infinite;
+            animation: blink 0.9s infinite;
             vertical-align: middle;
         }
 
@@ -521,7 +542,7 @@
             50% { opacity: 1; }
         }
 
-        /* Metrics Grid Dashboard */
+        /* Performance Metrics Grid */
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -532,41 +553,43 @@
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.04);
             border-radius: 12px;
-            padding: 1rem;
+            padding: 0.95rem;
             text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 0.3rem;
-            backdrop-filter: blur(10px);
+            gap: 0.25rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
         }
 
         .metric-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            font-weight: 500;
         }
 
         .metric-val {
             font-family: var(--font-outfit);
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #fff;
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: #ffffff;
         }
 
         .metric-unit {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
             font-weight: 400;
         }
 
-        /* Spinner Loader Animation */
         .spinner {
-            width: 20px;
-            height: 20px;
-            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
-            border-top-color: #fff;
+            border-top-color: #ffffff;
             animation: spin 0.8s linear infinite;
         }
 
@@ -575,10 +598,10 @@
         }
 
         footer {
-            padding: 2rem 0;
+            padding: 2.2rem 0;
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             border-top: 1px solid rgba(255, 255, 255, 0.03);
             margin-top: auto;
         }
@@ -592,34 +615,30 @@
             text-decoration: underline;
         }
 
-        /* Custom Scrollbar for Output Container */
+        /* Scrollbar styles */
         .output-container::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
         }
 
         .output-container::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
+            background: transparent;
         }
 
         .output-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
         }
 
         .output-container::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
         }
     </style>
 </head>
 <body>
-    <div class="ambient-glow-1"></div>
-    <div class="ambient-glow-2"></div>
-
     <header>
         <div class="header-content">
             <h1>SLM Educational Playground</h1>
-            <p>Interactive playground for your Decoder-Only Transformer Small Language Model</p>
+            <p>Interactive playground for custom trained Decoder-Only Transformers</p>
         </div>
         <div class="status-badge">
             <div id="statusDot" class="status-dot"></div>
@@ -628,14 +647,26 @@
     </header>
 
     <main>
-        <!-- Sidebar Controls -->
+        <!-- Sidebar Column -->
         <section class="sidebar">
-            <!-- Model Specs Card -->
+            
+            <!-- Model Swap & Specs Card -->
             <div class="glass-card">
                 <h2 class="card-title">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Model Architecture Specs
+                    Model Checkpoint & Specs
                 </h2>
+                
+                <!-- Model Swap dropdown -->
+                <div class="control-group" style="margin-bottom: 0.4rem;">
+                    <label for="modelSelect" class="control-label">Active Model File</label>
+                    <div class="select-wrapper">
+                        <select id="modelSelect" class="glass-select" onchange="changeModel(this.value)">
+                            <option value="" disabled selected>Loading models...</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="spec-grid">
                     <div class="spec-item">
                         <span class="spec-label">Parameters</span>
@@ -660,7 +691,7 @@
                 </div>
             </div>
 
-            <!-- Preset Prompts Card -->
+            <!-- Presets Card -->
             <div class="glass-card">
                 <h2 class="card-title">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
@@ -700,7 +731,7 @@
                         <span id="valTemp" class="control-val">0.80</span>
                     </div>
                     <input type="range" id="sliderTemp" min="0.1" max="1.5" step="0.05" value="0.8" oninput="updateVal('Temp')">
-                    <span class="control-desc">Controls creativity. Lower (~0.3) is more focused; higher (~1.2) is more chaotic and random.</span>
+                    <span class="control-desc">Controls creativity. Lower (~0.3) is more focused; higher (~1.2) is more creative and random.</span>
                 </div>
 
                 <!-- Top-K Slider -->
@@ -744,12 +775,12 @@
                         <span class="dot dot-yellow"></span>
                         <span class="dot dot-green"></span>
                     </div>
-                    <span>SHAKESPEARE_TRANSFORMER_CONSOLE</span>
+                    <span id="terminalModelLabel">SHAKESPEARE_TRANSFORMER_CONSOLE</span>
                 </div>
-                <div class="output-text" id="consoleText">Console initialized. Ready for prompt...</div>
+                <div class="output-text" id="consoleText">Console initialized. Connecting to model...</div>
             </div>
 
-            <!-- Performance Metrics Dashboard -->
+            <!-- Metrics Grid Dashboard -->
             <div class="metrics-grid">
                 <div class="metric-card">
                     <span class="metric-label">Latency</span>
@@ -768,51 +799,132 @@
     </main>
 
     <footer>
-        <p>Built for learning &bull; Running local PyTorch inference &bull; Antigravity SLM Workspace</p>
+        <p>Built for learning &bull; Running local PyTorch inference &bull; Liquid Glass UI</p>
     </footer>
 
-    <!-- Frontend logic for network fetches and real-time printing -->
+    <!-- Frontend logic for network fetches and model swapping -->
     <script>
         const API_URL = "http://127.0.0.1:8000";
         let isGenerating = false;
         let isTopKDisabled = false;
+        let isModelLoading = false;
         
-        // Check API and retrieve model metadata on load
         window.addEventListener("DOMContentLoaded", async () => {
+            await loadModelList();
             await checkModelStatus();
         });
+
+        // Query the list of model files in the directory
+        async function loadModelList() {
+            const selectEl = document.getElementById("modelSelect");
+            try {
+                const response = await fetch(`${API_URL}/api/models`);
+                if (response.ok) {
+                    const data = await response.json();
+                    selectEl.innerHTML = "";
+                    
+                    if (data.models.length === 0) {
+                        selectEl.innerHTML = '<option value="" disabled selected>No models (.pt) found</option>';
+                        return;
+                    }
+
+                    data.models.forEach(modelFile => {
+                        const opt = document.createElement("option");
+                        opt.value = modelFile;
+                        opt.textContent = modelFile;
+                        if (modelFile === data.active_model) {
+                            opt.selected = true;
+                            document.getElementById("terminalModelLabel").textContent = `CONSOLE: [${modelFile}]`;
+                        }
+                        selectEl.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load model checkpoints list:", err);
+                selectEl.innerHTML = '<option value="" disabled selected>Failed to fetch model list</option>';
+            }
+        }
 
         async function checkModelStatus() {
             const statusDot = document.getElementById("statusDot");
             const statusText = document.getElementById("statusText");
+            const consoleText = document.getElementById("consoleText");
 
             try {
                 const response = await fetch(`${API_URL}/api/model-info`);
                 if (response.ok) {
                     const data = await response.json();
                     
-                    // Update status badge
                     statusDot.classList.add("online");
                     statusText.textContent = "Model Online";
                     
-                    // Update model specs cards
-                    document.getElementById("specParams").textContent = `${data.parameter_count_million}M`;
-                    document.getElementById("specBlock").textContent = `${data.block_size} tokens`;
-                    document.getElementById("specEmbd").textContent = data.n_embd;
-                    document.getElementById("specLayers").textContent = `${data.n_layer} / ${data.n_head}`;
-                    document.getElementById("specDevice").textContent = data.device;
+                    // Update specs values
+                    updateSpecsUI(data);
+                    
+                    if (consoleText.textContent.includes("Connecting to model...")) {
+                        consoleText.textContent = `Console ready. Active model: [${data.filename}]. Ready for prompt...`;
+                    }
                 } else {
-                    throw new Error("API responded, but with an error status.");
+                    const errData = await response.json();
+                    throw new Error(errData.detail || "API responded with error.");
                 }
             } catch (err) {
                 console.error("Failed to connect to backend: ", err);
                 statusDot.classList.remove("online");
                 statusText.textContent = "Offline (Start Server)";
                 
-                document.getElementById("consoleText").innerHTML = 
-                    `<span style="color: #ef4444;">Error: Cannot connect to backend server at ${API_URL}.</span>\n` +
-                    `Please start your FastAPI server by running:\n` +
-                    `<span style="color: var(--secondary);">.venv\\Scripts\\python.exe web_app.py</span>`;
+                consoleText.innerHTML = 
+                    `<span style="color: #ff453a;">Error: Cannot connect to backend server at ${API_URL}.</span>\n` +
+                    `Please check if your FastAPI server is running:\n` +
+                    `<span style="color: var(--primary);">python web_app.py</span>`;
+            }
+        }
+
+        function updateSpecsUI(data) {
+            document.getElementById("specParams").textContent = `${data.parameter_count_million}M`;
+            document.getElementById("specBlock").textContent = `${data.block_size} tokens`;
+            document.getElementById("specEmbd").textContent = data.n_embd;
+            document.getElementById("specLayers").textContent = `${data.n_layer} / ${data.n_head}`;
+            document.getElementById("specDevice").textContent = data.device;
+            document.getElementById("terminalModelLabel").textContent = `CONSOLE: [${data.filename}]`;
+        }
+
+        // Dynamically load a selected model
+        async function changeModel(filename) {
+            if (isGenerating || isModelLoading) return;
+            
+            isModelLoading = true;
+            const selectEl = document.getElementById("modelSelect");
+            const consoleText = document.getElementById("consoleText");
+            const btn = document.getElementById("btnGenerate");
+            
+            selectEl.disabled = true;
+            btn.disabled = true;
+            consoleText.innerHTML = `Swapping model checkpoint to <span style="color: var(--primary);">${filename}</span>...\nThis may take a few seconds...`;
+
+            try {
+                const response = await fetch(`${API_URL}/api/select-model`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ filename })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateSpecsUI(data.model_info);
+                    consoleText.innerHTML = `Model checkpoint swapped successfully!\nActive model: <span style="color: var(--primary);">${filename}</span>.\nReady for prompt...`;
+                } else {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || "Failed to load the selected checkpoint.");
+                }
+            } catch (err) {
+                consoleText.innerHTML = `<span style="color: #ff453a;">Error Swapping Model: ${err.message}</span>`;
+            } finally {
+                selectEl.disabled = false;
+                btn.disabled = false;
+                isModelLoading = false;
             }
         }
 
@@ -851,9 +963,9 @@
             document.getElementById("promptArea").value = text;
         }
 
-        // Generate text function
+        // Generate Text
         async function generate() {
-            if (isGenerating) return;
+            if (isGenerating || isModelLoading) return;
             
             const prompt = document.getElementById("promptArea").value;
             const max_new_tokens = parseInt(document.getElementById("sliderTokens").value);
@@ -865,9 +977,9 @@
             const btnSpinner = document.getElementById("btnSpinner");
             const consoleText = document.getElementById("consoleText");
             
-            // UI state updates
             isGenerating = true;
             btn.disabled = true;
+            document.getElementById("modelSelect").disabled = true;
             btnText.textContent = "Running Inference...";
             btnSpinner.style.display = "block";
             
@@ -894,16 +1006,16 @@
                 
                 const data = await response.json();
                 
-                // Update performance dashboards
+                // Update metrics
                 document.getElementById("metricTime").innerHTML = `${data.time_taken_seconds}<span class="metric-unit">s</span>`;
                 document.getElementById("metricSpeed").innerHTML = `${data.tokens_per_second}<span class="metric-unit">tok/s</span>`;
                 document.getElementById("metricCount").textContent = data.num_tokens;
                 
-                // Trigger typing animation
+                // Typewriter effect in console
                 typeOutput(prompt, data.generated_text);
                 
             } catch (err) {
-                consoleText.innerHTML = `<span style="color: #ef4444;">Error: ${err.message}</span>\nMake sure the backend is running.`;
+                consoleText.innerHTML = `<span style="color: #ff453a;">Error: ${err.message}</span>\nMake sure the backend is running.`;
                 resetBtnState();
             }
         }
@@ -912,7 +1024,6 @@
             const consoleText = document.getElementById("consoleText");
             const terminal = document.getElementById("terminal");
             
-            // Make sure the prompt is highlighted nicely
             let promptHtml = "";
             let generatedSegment = fullText;
             
@@ -925,14 +1036,12 @@
             const typingSpan = document.getElementById("typingContent");
             
             let charIndex = 0;
-            const typingSpeedMs = 15; // smooth fast speed
+            const typingSpeedMs = 12; // Fast & smooth typewriter
             
-            // Interval to type the response character by character
             const typingInterval = setInterval(() => {
                 if (charIndex < generatedSegment.length) {
                     typingSpan.textContent += generatedSegment.charAt(charIndex);
                     charIndex++;
-                    // Keep terminal scrolled to bottom as we type
                     terminal.scrollTop = terminal.scrollHeight;
                 } else {
                     clearInterval(typingInterval);
@@ -948,6 +1057,7 @@
             
             isGenerating = false;
             btn.disabled = false;
+            document.getElementById("modelSelect").disabled = false;
             btnText.textContent = "Generate Response";
             btnSpinner.style.display = "none";
         }

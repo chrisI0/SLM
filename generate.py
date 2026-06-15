@@ -3,10 +3,14 @@ import torch
 from model import SLM
 
 def main():
-    checkpoint_path = 'ckpt.pt'
+    # Check for the Colab optimized checkpoint first, then fallback to local checkpoint
+    checkpoint_path = 'colab_slm_vectored_ckpt.pt'
     if not os.path.exists(checkpoint_path):
-        print(f"Error: Checkpoint file '{checkpoint_path}' not found.")
-        print("Please train the model first by running 'python train.py'.")
+        checkpoint_path = 'ckpt.pt'
+
+    if not os.path.exists(checkpoint_path):
+        print("Error: No checkpoint file found.")
+        print("Please download 'colab_slm_vectored_ckpt.pt' or run 'python train.py' to generate 'ckpt.pt'.")
         return
 
     print(f"Loading checkpoint from '{checkpoint_path}'...")
